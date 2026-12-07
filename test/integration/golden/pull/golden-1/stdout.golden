@@ -21,6 +21,6 @@ exit $status
 
 
 ---
-[31merror[0m: no projects were pulled, as these are not on their configured branch:
+[31merror[0m: no projects were pulled, as these are not on their configured branch (run mani pull in a terminal to switch, update or skip them):
   b: on `feature`, expected `main`
 c84a8a4 init

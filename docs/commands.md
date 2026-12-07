@@ -472,8 +472,10 @@ Pull changes of projects on their configured branch
 ### Synopsis
 
 Pull changes from the remote of each project, with git pull --ff-only.
-Every project must be on the branch that is configured for it: if one is not,
-none of the projects are pulled. Projects are pulled in parallel; as git can't
+Every project must be on the branch that is configured for it. For each one
+that is not, you are asked to switch it to that branch, set the configured
+branch to the one it is on, or skip it, before any project is pulled. Without
+a terminal to ask on, none of the projects are pulled. Projects are pulled in parallel; as git can't
 prompt for credentials then, use --forks 1 for repositories that need them.
 
 ```

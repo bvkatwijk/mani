@@ -121,7 +121,7 @@ func (c *ProjectsNotPullable) Error() string {
 		names = append(names, name)
 	}
 	sort.Strings(names)
-	msg := "no projects were pulled, as these are not on their configured branch:"
+	msg := "no projects were pulled, as these are not on their configured branch (run mani pull in a terminal to switch, update or skip them):"
 	for _, name := range names {
 		msg += fmt.Sprintf("\n  %s: %s", name, c.Reasons[name])
 	}
