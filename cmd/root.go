@@ -62,6 +62,7 @@ func init() {
 		listCmd(&config, &configErr),
 		describeCmd(&config, &configErr),
 		syncCmd(&config, &configErr),
+		pullCmd(&config, &configErr),
 		editCmd(&config, &configErr),
 		projectCmd(&config, &configErr),
 		checkCmd(&configErr),

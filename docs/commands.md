@@ -465,6 +465,39 @@ sync [flags]
   -E, --tags-expr string            clone projects by tag expression
 ```
 
+## pull
+
+Pull changes of projects on their configured branch
+
+### Synopsis
+
+Pull changes from the remote of each project, with git pull --ff-only.
+Every project must be on the branch that is configured for it: if one is not,
+none of the projects are pulled.
+
+```
+pull [projects] [flags]
+```
+
+### Examples
+
+```
+  # Pull all projects
+  mani pull
+
+  # Pull projects by tag
+  mani pull --tags frontend
+```
+
+### Options
+
+```
+  -h, --help               help for pull
+  -d, --paths strings      pull projects by path
+  -t, --tags strings       pull projects by tags
+  -E, --tags-expr string   pull projects by tag expression
+```
+
 ## edit
 
 Open up mani config file

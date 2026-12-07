@@ -1,0 +1,26 @@
+Index: 1
+Name: Pull no project when one is not on its configured branch
+WantErr: true
+Cmd:
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@test GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@test;
+export GIT_AUTHOR_DATE='2026-01-01T00:00:00Z' GIT_COMMITTER_DATE='2026-01-01T00:00:00Z';
+/usr/bin/git init -q --bare -b main remote.git;
+/usr/bin/git clone -q remote.git seed 2>/dev/null;
+(cd seed && git commit -q --allow-empty -m init && git push -q origin main);
+/usr/bin/git clone -q remote.git a;
+/usr/bin/git clone -q remote.git b;
+(cd seed && echo hi > f && git add f && git commit -q -m change && git push -q origin main);
+printf 'projects:\n  a:\n    branch: main\n  b:\n    branch: main\n' > mani.yaml;
+
+(cd b && git checkout -q -b feature);
+mani pull;
+status=$?;
+git -C a log --oneline;
+rm -rf remote.git seed a b mani.yaml;
+exit $status
+
+
+---
+[31merror[0m: no projects were pulled, as these are not on their configured branch:
+  b: on `feature`, expected `main`
+c84a8a4 init

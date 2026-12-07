@@ -28,6 +28,7 @@ func genDocsCmd(longAppDesc string) *cobra.Command {
 				initCmd(),
 				refreshCmd(&config, &configErr),
 				syncCmd(&config, &configErr),
+				pullCmd(&config, &configErr),
 				editCmd(&config, &configErr),
 				projectCmd(&config, &configErr),
 				listCmd(&config, &configErr),

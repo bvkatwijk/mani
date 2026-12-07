@@ -1,4 +1,4 @@
-.TH "MANI" "1" "2026 December 06" "v0.35.1" "Mani Manual" "mani"
+.TH "MANI" "1" "2026 December 07" "v0.35.1" "Mani Manual" "mani"
 .SH NAME
 mani - repositories manager and task runner
 
@@ -444,6 +444,27 @@ clone projects by tags
 .TP
 \fB-E, --tags-expr=""\fR
 clone projects by tag expression
+.RE
+.RE
+.TP
+.B pull [projects] [flags]
+Pull changes from the remote of each project, with git pull --ff-only.
+Every project must be on the branch that is configured for it: if one is not,
+none of the projects are pulled.
+
+
+.B Available Options:
+.RS
+.RS
+.TP
+\fB-d, --paths=[]\fR
+pull projects by path
+.TP
+\fB-t, --tags=[]\fR
+pull projects by tags
+.TP
+\fB-E, --tags-expr=""\fR
+pull projects by tag expression
 .RE
 .RE
 .TP

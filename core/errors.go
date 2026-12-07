@@ -109,6 +109,34 @@ func (c *ProjectsNotCloned) Error() string {
 	return msg
 }
 
+// ProjectsNotPullable are projects that are not on their configured branch,
+// or cannot be checked for it: none of the projects are pulled.
+type ProjectsNotPullable struct {
+	Reasons map[string]string // why a project can't be pulled, by its name
+}
+
+func (c *ProjectsNotPullable) Error() string {
+	names := make([]string, 0, len(c.Reasons))
+	for name := range c.Reasons {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	msg := "no projects were pulled, as these are not on their configured branch:"
+	for _, name := range names {
+		msg += fmt.Sprintf("\n  %s: %s", name, c.Reasons[name])
+	}
+	return msg
+}
+
+// ProjectsPullFailed are projects that git failed to pull.
+type ProjectsPullFailed struct {
+	Names []string
+}
+
+func (c *ProjectsPullFailed) Error() string {
+	return fmt.Sprintf("failed to pull projects: %s", strings.Join(c.Names, ", "))
+}
+
 type ProjectNotFound struct {
 	Name []string
 }

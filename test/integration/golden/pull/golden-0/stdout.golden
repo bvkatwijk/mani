@@ -1,0 +1,39 @@
+Index: 0
+Name: Pull projects that are on their configured branch
+WantErr: false
+Cmd:
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@test GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@test;
+export GIT_AUTHOR_DATE='2026-01-01T00:00:00Z' GIT_COMMITTER_DATE='2026-01-01T00:00:00Z';
+/usr/bin/git init -q --bare -b main remote.git;
+/usr/bin/git clone -q remote.git seed 2>/dev/null;
+(cd seed && git commit -q --allow-empty -m init && git push -q origin main);
+/usr/bin/git clone -q remote.git a;
+/usr/bin/git clone -q remote.git b;
+(cd seed && echo hi > f && git add f && git commit -q -m change && git push -q origin main);
+printf 'projects:\n  a:\n    branch: main\n  b:\n    branch: main\n' > mani.yaml;
+
+mani pull;
+status=$?;
+rm -rf remote.git seed a b mani.yaml;
+exit $status
+
+
+---
+
+Project [a]
+From /home/test/test/tmp/golden/pull/golden-0/remote
+   c84a8a4..d3e1517  main       -> origin/main
+Updating c84a8a4..d3e1517
+Fast-forward
+ f | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 f
+
+Project [b]
+From /home/test/test/tmp/golden/pull/golden-0/remote
+   c84a8a4..d3e1517  main       -> origin/main
+Updating c84a8a4..d3e1517
+Fast-forward
+ f | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 f
