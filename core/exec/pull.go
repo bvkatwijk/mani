@@ -12,8 +12,9 @@ import (
 
 // PullRepos checks that every project is on its configured branch, and only
 // then fast-forwards each of them, so that a mismatch leaves all projects as
-// they were. A failed pull doesn't stop the others.
-func PullRepos(config *dao.Config, projects []dao.Project) error {
+// they were. Up to forks projects are pulled at once, and a failed pull doesn't
+// stop the others.
+func PullRepos(config *dao.Config, projects []dao.Project, forks uint32) error {
 	paths := make([]string, len(projects))
 	reasons := map[string]string{}
 	for i, project := range projects {
@@ -31,18 +32,40 @@ func PullRepos(config *dao.Config, projects []dao.Project) error {
 		return &core.ProjectsNotPullable{Reasons: reasons}
 	}
 
+	// Each pull's output is buffered and printed in project order as soon as
+	// it and the ones before it are done, so the output of projects doesn't
+	// interleave.
+	outputs := make([][]byte, len(projects))
+	errs := make([]error, len(projects))
+	done := make([]chan struct{}, len(projects))
+	wg := core.NewSizedWaitGroup(forks)
+	for i := range projects {
+		done[i] = make(chan struct{})
+		wg.Add()
+		go func(i int) {
+			defer wg.Done()
+			defer close(done[i])
+			// ponytail: inherits mani's env, not the project's env; pass project.EnvList if a remote needs it.
+			cmd := exec.Command("git", "pull", "--ff-only")
+			cmd.Dir = paths[i]
+			if forks > 1 {
+				// A credential prompt would wait unseen behind the buffered
+				// output: fail instead.
+				cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+			}
+			outputs[i], errs[i] = cmd.CombinedOutput()
+		}(i)
+	}
+
 	var failed []string
 	for i, project := range projects {
-		fmt.Printf("\nProject [%s]\n", project.Name)
-		// ponytail: inherits mani's env, not the project's env; pass project.EnvList if a remote needs it.
-		cmd := exec.Command("git", "pull", "--ff-only")
-		cmd.Dir = paths[i]
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
+		<-done[i]
+		fmt.Printf("\nProject [%s]\n%s", project.Name, outputs[i])
+		if errs[i] != nil {
 			failed = append(failed, project.Name)
 		}
 	}
+	wg.Wait()
 	if len(failed) > 0 {
 		return &core.ProjectsPullFailed{Names: failed}
 	}

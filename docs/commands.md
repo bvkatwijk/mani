@@ -473,7 +473,8 @@ Pull changes of projects on their configured branch
 
 Pull changes from the remote of each project, with git pull --ff-only.
 Every project must be on the branch that is configured for it: if one is not,
-none of the projects are pulled.
+none of the projects are pulled. Projects are pulled in parallel; as git can't
+prompt for credentials then, use --forks 1 for repositories that need them.
 
 ```
 pull [projects] [flags]
@@ -487,11 +488,15 @@ pull [projects] [flags]
 
   # Pull projects by tag
   mani pull --tags frontend
+
+  # Pull projects one at a time
+  mani pull --forks 1
 ```
 
 ### Options
 
 ```
+  -f, --forks uint32       maximum number of concurrent pulls (default 4)
   -h, --help               help for pull
   -d, --paths strings      pull projects by path
   -t, --tags strings       pull projects by tags

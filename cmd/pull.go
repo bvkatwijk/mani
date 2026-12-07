@@ -10,21 +10,29 @@ import (
 
 func pullCmd(config *dao.Config, configErr *error) *cobra.Command {
 	var projectFlags core.ProjectFlags
+	var forks uint32
 
 	cmd := cobra.Command{
 		Use:   "pull [projects]",
 		Short: "Pull changes of projects on their configured branch",
 		Long: `Pull changes from the remote of each project, with git pull --ff-only.
 Every project must be on the branch that is configured for it: if one is not,
-none of the projects are pulled.`,
+none of the projects are pulled. Projects are pulled in parallel; as git can't
+prompt for credentials then, use --forks 1 for repositories that need them.`,
 		Example: `  # Pull all projects
   mani pull
 
   # Pull projects by tag
-  mani pull --tags frontend`,
+  mani pull --tags frontend
+
+  # Pull projects one at a time
+  mani pull --forks 1`,
 		Run: func(cmd *cobra.Command, args []string) {
 			core.CheckIfError(*configErr)
-			runPull(config, args, projectFlags)
+			if forks == 0 {
+				core.Exit(&core.ZeroNotAllowed{Name: "forks"})
+			}
+			runPull(config, args, projectFlags, forks)
 		},
 		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 			if *configErr != nil {
@@ -36,6 +44,8 @@ none of the projects are pulled.`,
 		},
 		DisableAutoGenTag: true,
 	}
+
+	cmd.Flags().Uint32VarP(&forks, "forks", "f", 4, "maximum number of concurrent pulls")
 
 	cmd.Flags().StringSliceVarP(&projectFlags.Tags, "tags", "t", []string{}, "pull projects by tags")
 	err := cmd.RegisterFlagCompletionFunc("tags", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
@@ -64,7 +74,7 @@ none of the projects are pulled.`,
 	return &cmd
 }
 
-func runPull(config *dao.Config, args []string, projectFlags core.ProjectFlags) {
+func runPull(config *dao.Config, args []string, projectFlags core.ProjectFlags, forks uint32) {
 	// No targeting flag means all projects
 	allProjects := len(args) == 0 &&
 		projectFlags.TagsExpr == "" &&
@@ -74,5 +84,5 @@ func runPull(config *dao.Config, args []string, projectFlags core.ProjectFlags) 
 	projects, err := config.FilterProjects(false, allProjects, args, projectFlags.Paths, projectFlags.Tags, projectFlags.TagsExpr)
 	core.CheckIfError(err)
 
-	core.CheckIfError(exec.PullRepos(config, projects))
+	core.CheckIfError(exec.PullRepos(config, projects, forks))
 }
