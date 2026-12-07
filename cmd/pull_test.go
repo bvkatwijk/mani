@@ -20,15 +20,21 @@ func TestResolveBranch(t *testing.T) {
 		wantCfg string // the config after, "" for unchanged
 	}{
 		{
-			name:  "skip after an answer that is not an option",
+			name:  "skip after a key that is not an option",
 			check: exec.BranchCheck{Project: dao.Project{Name: "a", Branch: "main"}, IsClone: true, Current: "feature"},
-			input: "x\nk\n",
+			input: "xk",
 			want:  skipProject,
 		},
 		{
 			name:  "abort",
 			check: exec.BranchCheck{Project: dao.Project{Name: "a", Branch: "main"}, IsClone: true, Current: "feature"},
-			input: "a\n",
+			input: "a",
+			want:  abortPull,
+		},
+		{
+			name:  "abort on Ctrl-C",
+			check: exec.BranchCheck{Project: dao.Project{Name: "a", Branch: "main"}, IsClone: true, Current: "feature"},
+			input: "\x03",
 			want:  abortPull,
 		},
 		{
@@ -40,13 +46,13 @@ func TestResolveBranch(t *testing.T) {
 		{
 			name:  "no switch nor update for a directory that is not a clone",
 			check: exec.BranchCheck{Project: dao.Project{Name: "a", Branch: "main"}, Path: "/nowhere"},
-			input: "s\nu\nk\n",
+			input: "suk",
 			want:  skipProject,
 		},
 		{
 			name:    "update the config to the branch the project is on",
 			check:   exec.BranchCheck{Project: dao.Project{Name: "a", Branch: "main"}, IsClone: true, Current: "feature"},
-			input:   "u\n",
+			input:   "u",
 			want:    pullProject,
 			wantCfg: "projects:\n  a:\n    branch: feature\n",
 		},
@@ -60,7 +66,7 @@ func TestResolveBranch(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			got := resolveBranch(&dao.Config{Path: path}, tt.check, bufio.NewReader(strings.NewReader(tt.input)))
+			got := resolveBranch(&dao.Config{Path: path}, tt.check, bufio.NewReader(strings.NewReader(tt.input)).ReadByte)
 			if got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}
